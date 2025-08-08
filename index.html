@@ -1,0 +1,40 @@
+using UnityEngine;
+
+public class PlayerController : MonoBehaviour
+{
+    public float walkSpeed = 2f;
+    public float runSpeed = 5f;
+    public Animator animator;
+    private Rigidbody rb;
+
+    private void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    void Update()
+    {
+        float moveX = Input.GetAxis("Horizontal"); // A/D or Left/Right arrow keys
+        float moveZ = Input.GetAxis("Vertical");   // W/S or Up/Down arrow keys
+
+        Vector3 move = new Vector3(moveX, 0, moveZ).normalized;
+
+        if (move.magnitude >= 0.1f)
+        {
+            float targetAngle = Mathf.Atan2(move.x, move.z) * Mathf.Rad2Deg + Camera.main.transform.eulerAngles.y;
+            transform.rotation = Quaternion.Euler(0f, targetAngle, 0f);
+
+            bool running = Input.GetKey(KeyCode.LeftShift);
+            float speed = running ? runSpeed : walkSpeed;
+
+            Vector3 moveDir = Quaternion.Euler(0f, targetAngle, 0f) * Vector3.forward;
+            rb.MovePosition(transform.position + moveDir.normalized * speed * Time.deltaTime);
+
+            animator.SetFloat("Speed", running ? 1f : 0.5f);
+        }
+        else
+        {
+            animator.SetFloat("Speed", 0f);
+        }
+    }
+}
